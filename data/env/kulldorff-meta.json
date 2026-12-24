@@ -1,0 +1,20 @@
+{
+  "generated": true,
+  "model": "Poisson",
+  "background": "area",
+  "radii_km": [
+    100,
+    150,
+    200,
+    300,
+    400,
+    500
+  ],
+  "n_sim": 199,
+  "p_threshold": 0.05,
+  "n_cases": 3608,
+  "n_clusters": 12,
+  "max_ll": 514.41,
+  "seed": 42,
+  "note": "p 值为该圆统计量在模拟最大统计量分布中的经验 p，偏保守"
+}

@@ -1,0 +1,19 @@
+{
+  "bandwidth_km": 120.0,
+  "kernel": "gaussian",
+  "cell_km": 10.0,
+  "levels": [
+    0.00013356,
+    0.00032054,
+    0.00064107,
+    0.00106846,
+    0.00160268
+  ],
+  "max_density": 0.0026711406706984454,
+  "n_points": 3608,
+  "level_count": 5,
+  "files": [
+    "kde-density.geojson",
+    "kde-by-category.geojson"
+  ]
+}

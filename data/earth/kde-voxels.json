@@ -1,0 +1,225 @@
+{
+ "bandwidthKm": 180,
+ "threshold": 0.45,
+ "count": 24,
+ "verticalExaggeration": 2.0,
+ "note": "KDE 高值区（归一化密度 ≥0.45，约前 5%）的 220 km 间隔代表柱；柱高仅用于视觉表达，不是真实高度。",
+ "voxels": [
+  {
+   "lon": 120.2011,
+   "lat": 30.3792,
+   "elev": 88.0,
+   "density": 1.0,
+   "width": 115000,
+   "height": 150000,
+   "color": "#c4472e"
+  },
+  {
+   "lon": 116.4011,
+   "lat": 39.1792,
+   "elev": 10.0,
+   "density": 0.9152,
+   "width": 109067,
+   "height": 137993,
+   "color": "#c4472e"
+  },
+  {
+   "lon": 120.0011,
+   "lat": 28.6792,
+   "elev": 302.0,
+   "density": 0.8093,
+   "width": 101648,
+   "height": 123212,
+   "color": "#c4472e"
+  },
+  {
+   "lon": 120.1011,
+   "lat": 32.0792,
+   "elev": 5.0,
+   "density": 0.7846,
+   "width": 99921,
+   "height": 119812,
+   "color": "#c4472e"
+  },
+  {
+   "lon": 116.0011,
+   "lat": 37.4792,
+   "elev": 24.0,
+   "density": 0.7709,
+   "width": 98965,
+   "height": 117937,
+   "color": "#d96b3b"
+  },
+  {
+   "lon": 114.9011,
+   "lat": 35.7792,
+   "elev": 57.0,
+   "density": 0.6683,
+   "width": 91781,
+   "height": 104007,
+   "color": "#d96b3b"
+  },
+  {
+   "lon": 116.5011,
+   "lat": 40.8792,
+   "elev": 1207.0,
+   "density": 0.65,
+   "width": 90502,
+   "height": 101560,
+   "color": "#d96b3b"
+  },
+  {
+   "lon": 118.0011,
+   "lat": 30.3792,
+   "elev": 132.0,
+   "density": 0.6446,
+   "width": 90123,
+   "height": 100836,
+   "color": "#d96b3b"
+  },
+  {
+   "lon": 113.8011,
+   "lat": 37.4792,
+   "elev": 946.0,
+   "density": 0.6345,
+   "width": 89413,
+   "height": 99484,
+   "color": "#e59a4e"
+  },
+  {
+   "lon": 112.7011,
+   "lat": 35.7792,
+   "elev": 1017.0,
+   "density": 0.6161,
+   "width": 88127,
+   "height": 97043,
+   "color": "#e59a4e"
+  },
+  {
+   "lon": 117.1011,
+   "lat": 35.7792,
+   "elev": 169.0,
+   "density": 0.5808,
+   "width": 85653,
+   "height": 92376,
+   "color": "#e59a4e"
+  },
+  {
+   "lon": 114.2011,
+   "lat": 39.1792,
+   "elev": 1116.0,
+   "density": 0.5759,
+   "width": 85313,
+   "height": 91739,
+   "color": "#e59a4e"
+  },
+  {
+   "lon": 122.3011,
+   "lat": 30.0792,
+   "elev": 20.0,
+   "density": 0.571,
+   "width": 84973,
+   "height": 91102,
+   "color": "#e59a4e"
+  },
+  {
+   "lon": 118.1011,
+   "lat": 37.4792,
+   "elev": 8.0,
+   "density": 0.5636,
+   "width": 84455,
+   "height": 90132,
+   "color": "#e59a4e"
+  },
+  {
+   "lon": 118.0011,
+   "lat": 32.0792,
+   "elev": 50.0,
+   "density": 0.5574,
+   "width": 84021,
+   "height": 89322,
+   "color": "#e59a4e"
+  },
+  {
+   "lon": 117.8011,
+   "lat": 28.6792,
+   "elev": 376.0,
+   "density": 0.5393,
+   "width": 82749,
+   "height": 86953,
+   "color": "#e59a4e"
+  },
+  {
+   "lon": 119.3011,
+   "lat": 26.9792,
+   "elev": 766.0,
+   "density": 0.5278,
+   "width": 81948,
+   "height": 85469,
+   "color": "#e59a4e"
+  },
+  {
+   "lon": 114.6011,
+   "lat": 34.0792,
+   "elev": 56.0,
+   "density": 0.5199,
+   "width": 81395,
+   "height": 84447,
+   "color": "#e59a4e"
+  },
+  {
+   "lon": 108.6011,
+   "lat": 26.9792,
+   "elev": 768.0,
+   "density": 0.5055,
+   "width": 80386,
+   "height": 82586,
+   "color": "#e59a4e"
+  },
+  {
+   "lon": 118.6011,
+   "lat": 39.1792,
+   "elev": 0.0,
+   "density": 0.5012,
+   "width": 80082,
+   "height": 82029,
+   "color": "#e59a4e"
+  },
+  {
+   "lon": 116.8011,
+   "lat": 34.0792,
+   "elev": 42.0,
+   "density": 0.4857,
+   "width": 79002,
+   "height": 80049,
+   "color": "#e59a4e"
+  },
+  {
+   "lon": 112.5011,
+   "lat": 34.0792,
+   "elev": 354.0,
+   "density": 0.4842,
+   "width": 78891,
+   "height": 79846,
+   "color": "#e59a4e"
+  },
+  {
+   "lon": 111.7011,
+   "lat": 37.4792,
+   "elev": 1681.0,
+   "density": 0.4691,
+   "width": 77835,
+   "height": 77922,
+   "color": "#e59a4e"
+  },
+  {
+   "lon": 119.0011,
+   "lat": 33.7792,
+   "elev": 10.0,
+   "density": 0.4586,
+   "width": 77102,
+   "height": 76590,
+   "color": "#e59a4e"
+  }
+ ]
+}

@@ -1,0 +1,195 @@
+{
+  "generated": "2026-12-08T23:28:53+0800",
+  "counts": {
+    "projects": 3610,
+    "located": 3608,
+    "elev": 3590,
+    "pft": 3548,
+    "climate": 3581
+  },
+  "dem": {
+    "file": "地图\\DEM\\中国SRTMDEM 90m数据集\\CHINA SRTMDEM 90m.tif.aux.tif",
+    "crs": "WGS84 经纬度",
+    "resolution": "3 arc-sec (~90 m)",
+    "size": [
+      78000,
+      66000
+    ],
+    "extent": [
+      70.0,
+      135.0,
+      0.0,
+      55.0
+    ],
+    "nodata": 32767
+  },
+  "pft": {
+    "file": "地图\\PFT\\PFTs_China_1km\\PFTs_China_1km\\pfts",
+    "crs": "Albers / Krasovsky / meters",
+    "standard_parallels": [
+      25,
+      47
+    ],
+    "central_meridian": 105,
+    "resolution_m": 934.79,
+    "size": [
+      8055,
+      5175
+    ],
+    "nodata": 255,
+    "classes": {
+      "1": "温带常绿针叶树",
+      "2": "北方常绿针叶树",
+      "3": "落叶针叶树",
+      "4": "热带常绿阔叶树",
+      "5": "温带常绿阔叶树",
+      "6": "热带落叶阔叶树",
+      "7": "温带落叶阔叶树",
+      "8": "寒带落叶阔叶树",
+      "9": "温带常绿阔叶灌木",
+      "10": "温带落叶阔叶灌木",
+      "11": "寒带落叶阔叶灌木",
+      "12": "北极C3草",
+      "13": "C3草",
+      "14": "C4草",
+      "15": "作物",
+      "16": "永久湿地",
+      "17": "城市和建筑用地",
+      "18": "雪与冰",
+      "19": "荒地或低植被覆盖地",
+      "20": "水体"
+    },
+    "groups": {
+      "forest": {
+        "name": "森林",
+        "codes": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "shrub": {
+        "name": "灌丛",
+        "codes": [
+          9,
+          10,
+          11
+        ]
+      },
+      "grass": {
+        "name": "草地",
+        "codes": [
+          12,
+          13,
+          14
+        ]
+      },
+      "crop": {
+        "name": "农田",
+        "codes": [
+          15
+        ]
+      },
+      "other": {
+        "name": "其他",
+        "codes": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      }
+    }
+  },
+  "climate": {
+    "tavg": "ChinaClim_baseline_tavg.nc",
+    "prec": "ChinaClim_baseline_prec.nc",
+    "crs": "WGS84",
+    "resolution": "0.008333° (~1 km)",
+    "size": [
+      7397,
+      4312
+    ],
+    "tavg_unit": "0.1 °C",
+    "prec_unit": "0.01 mm",
+    "period": "1981-2010"
+  },
+  "bands": [
+    {
+      "key": "plain",
+      "name": "平原",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "key": "hill",
+      "name": "丘陵",
+      "min": 200,
+      "max": 500
+    },
+    {
+      "key": "low_mtn",
+      "name": "低山",
+      "min": 500,
+      "max": 1000
+    },
+    {
+      "key": "mid_mtn",
+      "name": "中山",
+      "min": 1000,
+      "max": 2000
+    },
+    {
+      "key": "high_mtn",
+      "name": "高山",
+      "min": 2000,
+      "max": 4000
+    },
+    {
+      "key": "extreme",
+      "name": "极高山",
+      "min": 4000,
+      "max": 99999
+    }
+  ],
+  "kde": {
+    "bandwidth_km": 120,
+    "kernel": "gaussian",
+    "cell_km": 10,
+    "level_count": 5,
+    "level_mode": "all: 5 absolute fractions of max; by-category: 5 relative fractions per category",
+    "max_density": 0.0026711406706984454,
+    "levels": [
+      0.00013356,
+      0.00032054,
+      0.00064107,
+      0.00106846,
+      0.00160268
+    ]
+  },
+  "kulldorff": {
+    "model": "Poisson",
+    "background": "area",
+    "background_detail": "0.1 degree grid inside China, cos(lat) weighted",
+    "radii_km": [
+      100,
+      150,
+      200,
+      300,
+      400,
+      500
+    ],
+    "n_sim": 199,
+    "p_threshold": 0.05,
+    "seed": 42,
+    "candidate_centers": 12,
+    "n_clusters": 12,
+    "p_floor": 0.005
+  }
+}
