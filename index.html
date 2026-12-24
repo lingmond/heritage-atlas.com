@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>遗见山河 | 非遗GIS平台</title>
+<meta name="description" content="以中国地图为入口，探索国家级非物质文化遗产项目记录的空间分布、类别结构与环境背景。">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/map.css">
+<link rel="stylesheet" href="css/detail.css">
+<link rel="stylesheet" href="css/paper.css">
+<link rel="stylesheet" href="css/archive.css">
+<link rel="stylesheet" href="css/flow.css?v=20261218b">
+<link rel="stylesheet" href="css/catalog.css?v=20261218c">
+<link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/env.css">
+<link rel="stylesheet" href="css/earth.css">
+<link rel="stylesheet" href="css/explore.css?v=20261224b">
+<link rel="stylesheet" href="css/atlas.css?v=20261215a">
+<link rel="stylesheet" href="css/atlas-v2.css?v=20261218l">
+<link rel="stylesheet" href="css/geo-legend.css?v=20261218f">
+<link rel="stylesheet" href="css/kde3d.css?v=20261224a">
+</head>
+<body class="">
+<script>
+/* 加载层一出现就锁住页面：原先的 is-intro 要等片头启动（约 1.5 s 后）才加，
+   这之前滚轮 / 触屏一路能滑到「非遗地理志」。这里先锁，片头结束时由
+   offline.bundle.js 的 startOpeningFilm().done() 解锁；26 s 兜底，避免卡死。 */
+document.documentElement.classList.add("is-intro");
+setTimeout(function () {
+  var v = document.getElementById("opening-film");
+  if (document.body.classList.contains("is-ready") || !v || v.paused || v.ended) {
+    document.documentElement.classList.remove("is-intro");
+  }
+}, 26000);
+setTimeout(function () { document.documentElement.classList.remove("is-intro"); }, 45000);
+</script>
+
+<main id="stage" class="stage">
+  <div class="stage-nebula" aria-hidden="true">
+    <i class="nebula-a"></i><i class="nebula-b"></i><i class="nebula-c"></i>
+  </div>
+  <div class="atmosphere" aria-hidden="true"><i class="atm-a"></i><i class="atm-b"></i><i class="atm-c"></i></div>
+  <canvas id="starfield" class="starfield" aria-hidden="true" width="1000" height="615"></canvas>
+  <div id="map" class="map" role="application" aria-label="中国国家级非遗项目分布地图，可用鼠标滚轮缩放、拖动平移" style="user-select: none; -webkit-tap-highlight-color: rgba(0, 0, 0, 0);"></div>
+
+  <section class="earth earth-layer" id="earth-layer" aria-label="中国地形与环境背景" aria-hidden="true">
+    <div class="earth-stage" id="earth-stage"></div>
+    <div class="earth-vignette" aria-hidden="true"></div>
+    <div class="earth-tip" id="earth-tip" hidden=""><b></b><span></span></div>
+    <div class="earth-loading" id="earth-loading"><i></i><span>正在展开山河…</span></div>
+    <p class="earth-foot">DEM 90 m · PFT 1 km · ChinaClim 1981–2010 · 气候数据 <a href="https://www.ncdc.ac.cn" target="_blank" rel="noopener">NCDC</a> · 坐标为保护单位行政区代表点</p>
+  </section>
+
+  <aside class="geo-legend" id="geo-legend" aria-label="地理图层图例" hidden>
+    <div class="geo-legend-head">
+      <strong class="geo-legend-title" id="geo-legend-title">地形 · 海拔 m</strong>
+    </div>
+    <div class="geo-legend-body" id="geo-legend-body"></div>
+    <p class="geo-legend-note" id="geo-legend-note"></p>
+  </aside>
+
+  <canvas id="points-layer" class="points-layer" aria-label="非遗项目点位层"></canvas>
+  <div class="map-tip" id="map-tip" hidden=""><b></b><span></span></div>
+
+  <div class="stage-vignette" aria-hidden="true"></div>
+  <div class="stage-grain" aria-hidden="true"></div>
+
+  <section class="kde3d-view" id="kde3d-view" data-kde-palette="aurora" aria-label="三维核密度图" hidden>
+    <div class="kde3d-stage" id="kde3d-stage">
+      <canvas class="kde3d-canvas" id="kde3d-canvas" tabindex="0" aria-label="三维核密度图，拖动旋转，滚轮缩放，双击复位"></canvas>
+      <div class="kde3d-panel" id="kde3d-panel">
+        <div class="kde3d-panel-head">
+          <span class="kde3d-legend-title">图例</span>
+          <div class="kde3d-tabs" role="tablist" aria-label="按类别或批次查看">
+            <button class="kde3d-tab is-on" type="button" role="tab" aria-selected="true" aria-controls="kde3d-chips" data-kde-dim="category">类别</button>
+            <button class="kde3d-tab" type="button" role="tab" aria-selected="false" aria-controls="kde3d-chips" data-kde-dim="batch">批次</button>
+          </div>
+        </div>
+        <div class="kde3d-ramp" aria-label="相对密度由低到高">
+          <span>低</span><i class="kde3d-ramp-bar" id="kde3d-ramp"></i><span>高</span>
+        </div>
+        <div class="kde3d-palettes" role="group" aria-label="配色">
+          <button class="kde3d-palette is-on" type="button" data-kde-palette="aurora" aria-pressed="true">极光</button>
+          <button class="kde3d-palette" type="button" data-kde-palette="gold" aria-pressed="false">鎏金</button>
+          <button class="kde3d-palette" type="button" data-kde-palette="moon" aria-pressed="false">月白</button>
+        </div>
+        <div class="kde3d-chips" id="kde3d-chips" role="group" aria-label="选择一张核密度图"></div>
+        <div class="kde3d-fallback" id="kde3d-fallback" hidden></div>
+      </div>
+      <div class="kde3d-loading" id="kde3d-loading" role="status" aria-label="正在加载三维图"><i></i></div>
+    </div>
+  </section>
+
+  <!-- 720p / 2.8MB：原片 1080p 14MB，弱机硬解 1080p 会整段掉帧 -->
+  <video id="opening-film" class="opening-film" muted="" playsinline="" preload="auto" aria-hidden="true" tabindex="-1">
+    <source src="assets/opening-720.mp4" type="video/mp4">
+  </video>
+  <button class="opening-skip" id="opening-skip" type="button" hidden>直接探索 <span>→</span></button>
+
+  <header class="topbar">
+    <a class="brand" href="#stage" aria-label="遗见山河 · 非遗GIS平台首页">
+      <span class="brand-script" aria-hidden="true">遗见山河</span>
+      <span class="brand-text">
+        <strong class="wordmark">非遗GIS平台</strong>
+        <em class="subtitle">沿山河，寻遗脉</em>
+      </span>
+    </a>
+    <nav class="topnav" aria-label="主导航">
+      <a class="nav-link is-current" href="#stage" aria-current="page"><span>山河图</span></a>
+      <a class="nav-link" href="#catalog"><span>名录</span></a>
+      <a class="nav-link" href="#flow"><span>遗脉</span></a>
+      <a class="nav-link" href="#explore"><span>GIS分析</span></a>
+      <a class="nav-link" href="#about"><span>数据说明</span></a>
+    </nav>
+  </header>
+
+  <nav class="bgswitch" id="bgswitch" aria-label="地图背景">
+    <p class="bgswitch-hint">滚动滚轮、点击省市或点击 ＋ / － 查看更多项目</p>
+    <button type="button" class="bgswitch-btn is-on" data-bg="admin" aria-pressed="true"><svg class="bg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx=".6"/><rect x="11" y="3" width="6" height="6" rx=".6"/><rect x="3" y="11" width="6" height="6" rx=".6"/><rect x="11" y="11" width="6" height="6" rx=".6"/></svg><span>行政区划</span><em>ADMIN</em></button>
+    <button type="button" class="bgswitch-btn" data-bg="terrain" aria-pressed="false"><svg class="bg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 16.5 7.4 8l3 5.2 1.9-3.2 5.2 6.5Z"/><path d="M7.4 8 9 10.8"/></svg><span>地形</span><em>RELIEF</em></button>
+    <button type="button" class="bgswitch-btn" data-bg="vegetation" aria-pressed="false"><svg class="bg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 3.5C9 3.7 4.2 7.3 4.4 12.2c0 2.1 1.7 3.8 3.8 3.8 4.9.2 8-4.5 8.3-12.5Z"/><path d="M4.5 16.5c1.6-4.4 4.7-7.3 9-9.2"/></svg><span>植被</span><em>VEGETATION</em></button>
+    <button type="button" class="bgswitch-btn" data-bg="temp" aria-pressed="false"><svg class="bg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 11.2V4.6a2 2 0 0 1 4 0v6.6a4.2 4.2 0 1 1-4 0Z"/><path d="M10 7v6.2"/></svg><span>气温</span><em>TEMP</em></button>
+    <button type="button" class="bgswitch-btn" data-bg="precip" aria-pressed="false"><svg class="bg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8c3.1 3.7 5 6.4 5 8.8a5 5 0 0 1-10 0c0-2.4 1.9-5.1 5-8.8Z"/></svg><span>降水</span><em>RAIN</em></button>
+    <button type="button" class="bgswitch-btn" data-bg="kde" aria-pressed="false"><svg class="bg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v14h14"/><path d="M6.4 17v-5.2M10 17V7M13.6 17V9.4"/></svg><span>核密度</span><em>KDE</em></button>
+  </nav>
+
+  <div class="viewpanel">
+    <div class="tabs" role="tablist" aria-label="视觉编码视角">
+      <button class="tab is-active" role="tab" aria-selected="true" data-view="category" id="tab-category">
+        <span class="tab-cn">类别</span><span class="tab-en">CATEGORY</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-view="batch" id="tab-batch">
+        <span class="tab-cn">批次</span><span class="tab-en">BATCH</span>
+      </button>
+      <span class="tab-glow" aria-hidden="true" style="width: 103px; transform: translateX(3px);"></span>
+    </div>
+    <div class="crumb-row">
+      <button class="crumb-back" id="crumb-back" type="button" hidden="" aria-label="返回上一级">
+        <svg viewbox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        <span class="crumb-back-label">返回</span>
+      </button>
+      <nav class="crumb" id="crumb" aria-label="地图层级"><button class="crumb-item is-current" data-level="0">全国</button></nav>
+    </div>
+  </div>
+
+  <aside class="filters" id="filters" aria-label="地图搜索与环境筛选">
+    <div class="atlas-search" id="atlas-search" role="search">
+      <div class="atlas-search-field">
+        <svg class="atlas-search-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m12.6 12.6 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input type="search" id="atlas-search-input" class="atlas-search-input" placeholder="搜索项目、传承人、地区…" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-label="搜索非遗项目、传承人或地区" aria-autocomplete="list" aria-expanded="false" aria-controls="atlas-search-results">
+        <button type="button" class="atlas-search-go" id="atlas-search-go" aria-label="定位到地图" title="定位到地图">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4.1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.4v3.1M10 14.5v3.1M2.4 10h3.1M14.5 10h3.1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="10" r="1.15" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <div class="atlas-search-results" id="atlas-search-results" role="listbox" aria-label="搜索建议" hidden=""></div>
+    </div>
+    <div class="map-guide" id="map-guide" role="img" aria-label="引路小像">
+      <div class="guide-avatar" id="guide-avatar">
+        <canvas id="guide-canvas" width="320" height="360" aria-hidden="true"></canvas>
+        <img class="guide-fallback" src="assets/guide/guide-cutout.png" alt="" width="300" height="300" decoding="async">
+      </div>
+    </div>
+    <header class="filters-head">
+      <div class="filters-toggle">
+        <span class="filters-kicker">MAP FILTER <em>只作用于地图</em></span>
+        <span class="filters-title">环境筛选</span>
+        <span class="filters-summary" id="f-summary">全部环境 · 3,610 项</span>
+      </div>
+      <div class="filters-actions">
+        <button type="button" id="filters-reset">重置</button>
+      </div>
+    </header>
+    <div class="filters-body" id="filters-body">
+      <p class="filters-lead">拖动三条尺度，地图点位随之收放。</p>
+      <div class="f-range" data-range="elev">
+        <label for="f-elev-min">海拔 <output id="f-elev-out">-200 – 7000 m</output></label>
+        <div class="dual" data-dual="elev">
+          <input type="range" id="f-elev-min" min="-200" max="7000" step="10" value="-200" aria-label="海拔下限">
+          <input type="range" id="f-elev-max" min="-200" max="7000" step="10" value="7000" aria-label="海拔上限">
+          <span class="dual-track" aria-hidden="true"><i></i></span>
+        </div>
+        <div class="f-nums">
+          <input type="number" id="f-elev-num-min" min="-200" max="7000" step="10" value="-200" inputmode="numeric" aria-label="海拔下限数值">
+          <span>—</span>
+          <input type="number" id="f-elev-num-max" min="-200" max="7000" step="10" value="7000" inputmode="numeric" aria-label="海拔上限数值">
+          <em>m</em>
+        </div>
+      </div>
+      <div class="f-range" data-range="temp">
+        <label for="f-temp-min">气温 <output id="f-temp-out">−20 – 30 ℃</output></label>
+        <div class="dual" data-dual="temp">
+          <input type="range" id="f-temp-min" min="-20" max="30" step="1" value="-20" aria-label="气温下限">
+          <input type="range" id="f-temp-max" min="-20" max="30" step="1" value="30" aria-label="气温上限">
+          <span class="dual-track" aria-hidden="true"><i></i></span>
+        </div>
+        <div class="f-nums">
+          <input type="number" id="f-temp-num-min" min="-20" max="30" step="1" value="-20" inputmode="numeric" aria-label="气温下限数值">
+          <span>—</span>
+          <input type="number" id="f-temp-num-max" min="-20" max="30" step="1" value="30" inputmode="numeric" aria-label="气温上限数值">
+          <em>℃</em>
+        </div>
+      </div>
+      <div class="f-range" data-range="precip">
+        <label for="f-precip-min">降水 <output id="f-precip-out">0 – 3000 mm</output></label>
+        <div class="dual" data-dual="precip">
+          <input type="range" id="f-precip-min" min="0" max="3000" step="10" value="0" aria-label="降水下限">
+          <input type="range" id="f-precip-max" min="0" max="3000" step="10" value="3000" aria-label="降水上限">
+          <span class="dual-track" aria-hidden="true"><i></i></span>
+        </div>
+        <div class="f-nums">
+          <input type="number" id="f-precip-num-min" min="0" max="3000" step="10" value="0" inputmode="numeric" aria-label="降水下限数值">
+          <span>—</span>
+          <input type="number" id="f-precip-num-max" min="0" max="3000" step="10" value="3000" inputmode="numeric" aria-label="降水上限数值">
+          <em>mm</em>
+        </div>
+      </div>
+      <div class="f-detail" id="f-detail">
+        <div class="f-veg">
+          <span class="f-label">植被 <button type="button" class="f-veg-all" id="f-veg-all" aria-pressed="true" title="选择全部植被">全部</button></span>
+          <div class="f-chips" id="f-veg-chips"></div>
+        </div>
+        <p class="f-count" id="f-count">当前筛选 3,610 / 3,610 项</p>
+      </div>
+    </div>
+  </aside>
+
+  <aside class="legend is-collapsed" id="legend" aria-label="图例">
+    <button class="legend-head" id="legend-toggle" aria-expanded="false">
+      <span class="legend-kicker">图例</span>
+      <span class="legend-title" id="legend-title">类别 · 十类</span>
+      <span class="legend-hint">（展开查看详情）</span>
+      <span class="legend-collapse">（收起）</span>
+    </button>
+    <div class="legend-ribbon" aria-hidden="true"><img src="assets/icons/map/literature.webp?v=4" alt=""><img src="assets/icons/map/music.webp?v=4" alt=""><img src="assets/icons/map/dance.webp?v=4" alt=""><img src="assets/icons/map/drama.webp?v=4" alt=""><img src="assets/icons/map/quyi.webp?v=4" alt=""><img src="assets/icons/map/sports.webp?v=4" alt=""><img src="assets/icons/map/finearts.webp?v=4" alt=""><img src="assets/icons/map/craft.webp?v=4" alt=""><img src="assets/icons/map/medicine.webp?v=4" alt=""><img src="assets/icons/map/folklore.webp?v=4" alt=""></div>
+    <div class="legend-body" id="legend-body"></div>
+    <div class="legend-foot" id="legend-foot"><span class="lg-total">共 3,610 条记录</span></div>
+  </aside>
+
+
+  <figure class="sea-inset" id="sea-inset" aria-label="南海诸岛示意小图">
+    <div class="sea-canvas" id="sea-canvas" style="user-select: none; -webkit-tap-highlight-color: rgba(0, 0, 0, 0);"></div>
+    <figcaption>南海诸岛 <span>底图 · datav</span></figcaption>
+  </figure>
+
+  <div class="controls" id="controls" role="group" aria-label="地图控件">
+    <button class="ctl" data-act="zoom-in" aria-label="放大" title="放大">
+      <svg viewbox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"></path></svg>
+    </button>
+    <button class="ctl" data-act="zoom-out" aria-label="缩小" title="缩小">
+      <svg viewbox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"></path></svg>
+    </button>
+    <button class="ctl" data-act="reset" aria-label="复位到全国" title="复位到全国">
+      <svg viewbox="0 0 20 20" aria-hidden="true"><path d="M4.6 10a5.4 5.4 0 1 1 1.7 3.9" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"></path><path d="M4.2 6.6v3.2h3.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </button>
+    <button class="ctl is-on" data-act="boundary" aria-label="显示或隐藏行政边界" aria-pressed="true" title="显示 / 隐藏行政边界">
+      <svg viewbox="0 0 20 20" aria-hidden="true"><path d="M3 6.2 8 4l4 2.2L17 4v9.8L12 16l-4-2.2L3 16z" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"></path><path d="M8 4v9.8M12 6.2V16" fill="none" stroke="currentColor" stroke-width="1.1"></path></svg>
+    </button>
+  </div>
+
+  <a class="scroll-hint" href="#catalog" aria-label="向下滚动查看名录">
+    <span class="hint-rail" aria-hidden="true"><i></i></span>
+    <span class="hint-text">向下阅读 <em>THE GAZETTEER</em></span>
+    <span class="hint-arrow" aria-hidden="true"><svg viewBox="0 0 22 22"><path d="M11 3v14M5.6 11.6 11 17l5.4-5.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  </a>
+
+  <div class="card-layer" id="card-layer"></div>
+  <div class="cluster-layer" id="cluster-layer"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="loading" id="loading">
+    <span class="loading-logo">遗见山河</span>
+    <span class="loading-copy">
+      <span class="loading-heading">非遗GIS平台</span>
+      <span class="loading-tagline">沿山河，寻遗脉</span>
+    </span>
+    <span class="loading-progress" aria-hidden="true"><i></i></span>
+  </div>
+</main>
+
+<!-- ============ 第二屏 · 名录（可搜索 · 四视图） ============ -->
+<section class="catalog" id="catalog" aria-labelledby="catalog-title">
+  <div class="catalog-inner" data-reveal="">
+    <header class="catalog-head">
+      <div class="catalog-heading">
+        <p class="catalog-kicker">VOL. II · CATALOG</p>
+        <h2 class="catalog-title" id="catalog-title">名录</h2>
+      </div>
+      <div class="catalog-tabs" role="tablist" aria-label="名录视图">
+        <button class="ctab is-active" data-cat="projects" role="tab" aria-selected="true">项目</button>
+        <button class="ctab" data-cat="reps" role="tab" aria-selected="false">传承人</button>
+        <button class="ctab" data-cat="projectRep" role="tab" aria-selected="false">项目—传承人</button>
+      </div>
+    </header>
+    <div class="gz-filterbar catalog-filterbar" role="search" aria-label="名录筛选">
+      <label class="gz-search">
+        <svg viewbox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.4 10.4 14 14"></path></svg>
+        <input id="catalog-q" type="search" autocomplete="off" spellcheck="false" placeholder="搜索项目、传承人、地区或保护单位…" aria-label="搜索名录">
+      </label>
+      <label class="gz-select"><span>类别</span><select id="catalog-cat" aria-label="按类别筛选"><option value="">全部类别</option></select></label>
+      <label class="gz-select"><span>地区</span><select id="catalog-prov" aria-label="按地区筛选"><option value="">全部地区</option></select></label>
+      <button type="button" class="gz-filter-toggle" id="catalog-filter-toggle" aria-expanded="false" aria-controls="catalog-advanced">
+        <svg viewbox="0 0 18 18" aria-hidden="true"><path d="M2.5 5h13M5 9h8M7.5 13h3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"></path></svg>
+        <span>环境条件</span><em id="catalog-filter-count">全部</em>
+      </button>
+      <span class="gz-count" id="catalog-count" aria-live="polite">—</span>
+      <button type="button" class="gz-clear" id="catalog-clear">清空</button>
+    </div>
+    <div class="gz-advanced catalog-advanced" id="catalog-advanced" hidden>
+      <div class="gz-adv-grid">
+        <fieldset class="gz-numfield"><legend>海拔 <em>m</em></legend><div class="gz-range"><input type="number" id="catalog-elev-min" min="-200" max="7000" step="10" value="-200" inputmode="numeric" aria-label="名录海拔下限"><span>—</span><input type="number" id="catalog-elev-max" min="-200" max="7000" step="10" value="7000" inputmode="numeric" aria-label="名录海拔上限"></div></fieldset>
+        <fieldset class="gz-numfield"><legend>年均气温 <em>℃</em></legend><div class="gz-range"><input type="number" id="catalog-temp-min" min="-20" max="30" step="1" value="-20" inputmode="numeric" aria-label="名录气温下限"><span>—</span><input type="number" id="catalog-temp-max" min="-20" max="30" step="1" value="30" inputmode="numeric" aria-label="名录气温上限"></div></fieldset>
+        <fieldset class="gz-numfield"><legend>年降水量 <em>mm</em></legend><div class="gz-range"><input type="number" id="catalog-precip-min" min="0" max="3000" step="10" value="0" inputmode="numeric" aria-label="名录降水下限"><span>—</span><input type="number" id="catalog-precip-max" min="0" max="3000" step="10" value="3000" inputmode="numeric" aria-label="名录降水上限"></div></fieldset>
+      </div>
+      <div class="gz-adv-veg"><span>植被背景</span><div class="f-chips gz-chips" id="catalog-veg-chips">
+        <button type="button" class="f-chip is-on" data-pft="forest" aria-pressed="true">森林</button>
+        <button type="button" class="f-chip is-on" data-pft="shrub" aria-pressed="true">灌丛</button>
+        <button type="button" class="f-chip is-on" data-pft="grass" aria-pressed="true">草地</button>
+        <button type="button" class="f-chip is-on" data-pft="crop" aria-pressed="true">农田</button>
+        <button type="button" class="f-chip is-on" data-pft="other" aria-pressed="true">其他</button>
+      </div></div>
+      <div class="gz-adv-foot">
+        <p>环境字段取自保护单位行政区代表点；未提取到环境数据的项目仅在未筛选时保留。</p>
+        <button type="button" id="catalog-reset">重置环境条件</button>
+      </div>
+    </div>
+    <div class="catalog-scroll">
+      <table class="catalog-table">
+        <thead id="catalog-thead"></thead>
+        <tbody id="catalog-tbody"></tbody>
+      </table>
+    </div>
+    <p class="catalog-tip">点击行定位到地图；点击名称查看卷宗。</p>
+    <nav class="catalog-pager" id="catalog-pager" aria-label="分页"></nav>
+  </div>
+</section>
+
+<!-- ============ 第三屏 · 文脉流转（关系星图） ============ -->
+<section class="flow" id="flow">
+  <div class="flow-grain" aria-hidden="true"></div>
+  <div class="flow-inner" data-reveal="">
+    <p class="flow-kicker">VOL. III · CONSTELLATIONS OF TRANSMISSION</p>
+    <div class="flow-title-row">
+      <h2 class="flow-title">文脉流转</h2>
+      <p class="flow-sub">传承星图</p>
+    </div>
+
+    <div class="flow-tools">
+      <div class="flow-search">
+        <svg viewbox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.4 10.4 14 14"></path></svg>
+        <input id="flow-q" type="search" autocomplete="off" spellcheck="false" aria-label="搜索项目或传承人" placeholder="搜索项目或传承人">
+        <button class="flow-clear" id="flow-clear" type="button" aria-label="清空搜索" hidden="">×</button>
+        <ul class="flow-results" id="flow-results" role="listbox" aria-label="搜索结果" hidden=""></ul>
+      </div>
+      <div class="flow-chips" id="flow-seeds"></div>
+    </div>
+
+    <div class="flow-stage">
+      <canvas id="flow-canvas" aria-label="非遗传承关系星图"></canvas>
+      <div class="flow-zoom">
+        <button type="button" data-flow-zoom="in" aria-label="放大">＋</button>
+        <button type="button" data-flow-zoom="out" aria-label="缩小">－</button>
+        <button type="button" data-flow-zoom="reset" aria-label="复位视角">◎</button>
+      </div>
+      <div class="flow-stats" id="flow-stats"></div>
+      <div class="flow-tip" id="flow-tip" hidden=""></div>
+      <div class="flow-panel" id="flow-panel" hidden=""></div>
+      <div class="flow-hint">拖动节点摆位 · 滚轮缩放 · 点击看档案 · 双击重铺一圈</div>
+    </div>
+
+    <p class="flow-foot">边取自项目记录的传承人编号、保护单位字段与 relatedIds。</p>
+  </div>
+</section>
+
+<!-- ============ 第四屏 · 非遗地理志（GIS分析） ============ -->
+<section class="explore" id="explore" aria-labelledby="explore-title">
+  <div class="explore-grain" aria-hidden="true"></div>
+  <div class="explore-inner">
+    <header class="explore-hero">
+      <div class="hero-contour" aria-hidden="true">
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="heroInk" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#2f3b35" stop-opacity=".26"/>
+              <stop offset=".55" stop-color="#6e6049" stop-opacity=".13"/>
+              <stop offset="1" stop-color="#9b7b46" stop-opacity=".05"/>
+            </linearGradient>
+            <radialGradient id="heroSun" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#f3dfb8" stop-opacity=".78"/>
+              <stop offset=".58" stop-color="#ead3a8" stop-opacity=".3"/>
+              <stop offset="1" stop-color="#ead3a8" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="heroRidge" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#26362f" stop-opacity=".23"/>
+              <stop offset="1" stop-color="#26362f" stop-opacity=".03"/>
+            </linearGradient>
+          </defs>
+          <circle cx="1138" cy="216" r="196" fill="url(#heroSun)"/>
+          <circle cx="1138" cy="216" r="82" fill="none" stroke="#a98a55" stroke-opacity=".22"/>
+          <g fill="none" stroke="url(#heroInk)" stroke-width=".8">
+            <path d="M614 900c36-148 104-254 216-322 94-57 188-73 294-51 102 21 184 3 266-54"/>
+            <path d="M664 900c38-132 102-226 201-286 88-53 174-67 273-47 95 19 175 2 252-48"/>
+            <path d="M716 900c38-116 98-199 187-251 81-47 161-60 252-41 88 18 162 2 233-42"/>
+            <path d="M770 900c36-101 93-173 174-218 75-41 149-52 232-34 80 17 148 1 212-36"/>
+            <path d="M824 900c35-87 87-149 160-188 69-36 137-45 213-28 71 15 133 0 191-30"/>
+            <path d="M878 900c34-72 82-125 146-158 62-31 124-38 192-22 63 14 119 0 171-25"/>
+            <path d="M932 900c32-58 76-101 132-127 56-26 112-31 172-16 56 13 106-1 152-21"/>
+            <path d="M986 900c30-43 70-75 118-95 50-21 100-24 153-10 49 12 93-1 133-17"/>
+            <path d="M1040 900c28-29 63-50 105-63 44-14 88-15 134-3 44 11 82 0 117-13"/>
+          </g>
+          <path d="M0 776c119-55 222-70 310-45 79 23 145 18 218-15 85-38 170-36 256 5 83 40 160 45 231 16 76-31 153-24 231 20 56 32 108 44 156 36V900H0Z" fill="url(#heroRidge)"/>
+          <path d="M0 846c94-33 178-40 253-20 74 20 137 12 198-22 62-35 128-36 199-2 68 33 129 38 184 15 71-30 141-22 211 24 51 33 108 49 173 46" fill="none" stroke="#5d503b" stroke-opacity=".16" stroke-width="1"/>
+          <g stroke="#6f5c3f" stroke-opacity=".24" stroke-width=".8">
+            <path d="M121 690h82M121 690v-16M203 690v-16"/>
+            <path d="M1178 690h82M1178 690v-16M1260 690v-16"/>
+            <path d="M121 690v82M121 690h16M121 772h16"/>
+            <path d="M1260 690v82M1260 690h-16M1260 772h-16"/>
+          </g>
+          <g fill="#756243" opacity=".42">
+            <circle cx="1082" cy="624" r="1.7"/><circle cx="1112" cy="596" r="1"/><circle cx="1150" cy="612" r="1.3"/>
+            <circle cx="1006" cy="668" r="1.1"/><circle cx="1056" cy="690" r="1.5"/><circle cx="1198" cy="656" r="1.2"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="hero-rail" aria-hidden="true">
+        <span>VOL. IV</span><i></i><span>GAZETTEER OF THE LIVING</span>
+      </div>
+
+      <div class="hero-main">
+        <p class="explore-kicker">VOL. IV · GAZETTEER OF THE LIVING</p>
+        <h2 class="explore-title" id="explore-title"><span>非遗</span><span>地理志</span></h2>
+        <p class="hero-theme"><span>山川有形</span><i aria-hidden="true"></i><span>文脉无界</span></p>
+        <p class="explore-sub">从海岸线到青藏高原，从湿润的东南丘陵到干旱的西北盆地，<br class="hero-br">每一项非遗都落在一种地形、一段气候与一方水土里。</p>
+        <div class="hero-actions">
+          <a class="hero-cta" href="#gz-entrances">循山河，读三章 <span aria-hidden="true">↓</span></a>
+          <a class="hero-cta is-quiet" href="#catalog">直接检索 3,610 项 <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      <aside class="hero-aside" aria-label="地理志概览">
+        <div class="hero-coord"><span>N 18°–54°</span><span>E 73°–135°</span></div>
+        <div class="hero-stats">
+          <div><b id="hero-total" data-count="3610">3,610</b><span>申报单元</span></div>
+          <div><b data-count="10">10</b><span>非遗类别</span></div>
+          <div><b data-count="3">3</b><span>地理专题</span></div>
+          <div><b data-count="2">2</b><span>独立筛选</span></div>
+        </div>
+        <div class="hero-note-card">
+          <span class="hero-note-kicker">FIELD NOTE · 01</span>
+          <p>海拔最高的项目在 5,579 m 的帕米尔高原，最低的项目在 −5 m 的珠江三角洲。</p>
+        </div>
+      </aside>
+
+      <div class="hero-scroll" aria-hidden="true"><span>SCROLL</span><i></i></div>
+      <div class="hero-fade" aria-hidden="true"></div>
+    </header>
+
+    <section class="gz-entrance-section" id="gz-entrances" aria-label="三个地理专题">
+      <div class="gz-entrances" id="gz-entrance-list"></div>
+    </section>
+
+    <div class="gz-themes" id="gz-themes"></div>
+
+    <details class="explore-notes gz-notes" id="explore-notes">
+      <summary>数据观察 <span>七条具体项目与数值 · 点击展开</span></summary>
+      <div class="ex-notes-body" id="ex-notes"><p>正在整理环境记录…</p></div>
+    </details>
+
+    <details class="gz-method" id="methods">
+      <summary><span>研究方法与数据说明</span><em>数据来源 · 处理 · KDE · 空间扫描 · 局限</em></summary>
+      <div class="gz-method-body">
+        <section><h4>数据来源</h4><p>项目记录来自中国非物质文化遗产网公布的国家级非遗名录，共 3,610 条申报单元记录，含项目名称、类别、批次、申报地区、保护单位与传承人信息。底图为 datav 行政区划数据（WGS84），本站不绘制或修改边界，不作国界依据。</p></section>
+        <section><h4>环境数据</h4><p>海拔取自 SRTM 90 m DEM；植被取自 TPDC/PFTS_CHINA_1KM 的 1 km 植被功能型栅格；气温与降水取自 ChinaClim 1981–2010 年基准期年均值。按保护单位行政区代表点所在像元取值，最近像元、不插值；DEM 无值像元记为缺失。海拔成功提取 3,590 条，植被 3,548 条，气候 3,581 条。</p></section>
+        <section><h4>坐标与精度</h4><p>坐标为保护单位行政区代表点，不是项目实际发生地或传承人所在地。3,608 条有坐标，2 条未定位（中餐烹饪技艺与食俗、中医诊疗法（应氏奇穴疗法）），在列表中保留但不进入地图。行政区代表点会带来位置偏移，因此所有空间结论只用于探索性比较。</p></section>
+        <section><h4>核密度（KDE）</h4><p>高斯核，带宽 120 km，10 km 网格；按最大值归一化后生成等值面，等级 1–4 表示密度由低到高。KDE 只描述点位在空间上的聚集程度，不代表项目数量或文化重要性。</p></section>
+        <section><h4>空间扫描</h4><p>Kulldorff 圆形扫描，Poisson 模型，0.1° 网格，扫描半径 100 / 150 / 200 / 300 / 400 / 500 km，199 次蒙特卡洛模拟，p &lt; 0.05，随机种子 42。为纯 Python 自实现，不是 SaTScan；结果用于提示可能的高密度区域，未做多变量校正。</p></section>
+        <section><h4>研究局限</h4><p>环境值是代表点背景，不是项目现场测量；海拔、植被、气候的栅格分辨率不同，边界像元存在误差；未定位与缺失值不参与相应统计。专题中的数字均由当前记录实时计算，筛选后随之变化。本站不做因果推断，也不把探索性结果表述为严格验证的结论。</p></section>
+      </div>
+    </details>
+
+    <p class="explore-foot">海拔、植被、气温、降水为保护单位行政区代表点的环境背景值；缺失项以「—」表示。</p>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="about-inner" data-reveal="">
+    <header class="about-head">
+      <span class="about-kicker">DATA NOTES</span>
+      <h2>数据说明</h2>
+    </header>
+    <div class="about-grid">
+      <article class="about-block">
+        <h3>记录</h3>
+        <dl>
+          <div><dt>项目记录</dt><dd data-num="total">3,610</dd></div>
+          <div><dt>区县级</dt><dd data-num="district">2,371</dd></div>
+          <div><dt>地级市</dt><dd data-num="city">1,028</dd></div>
+          <div><dt>省级</dt><dd data-num="province">209</dd></div>
+        </dl>
+      </article>
+      <article class="about-block">
+        <h3>精度</h3>
+        <p>坐标为保护单位行政区代表点。</p>
+        <p>未定位 <b data-num="unknown">2</b> 条。</p>
+      </article>
+      <article class="about-block">
+        <h3>未定位</h3>
+        <ul class="unknown-list" id="unknown-list"><li><span>中餐烹饪技艺与食俗</span><i>中国烹饪协会</i></li><li><span>中医诊疗法（应氏奇穴疗法）</span><i>中国民族医药学会</i></li></ul>
+      </article>
+      <article class="about-block about-block--src">
+        <h3>来源</h3>
+        <p><a class="about-src" href="https://www.ihchina.cn/" target="_blank" rel="noopener">中国非物质文化遗产网 ↗</a></p>
+        <p>底图为 datav 行政区划数据（WGS84）；本站不绘制或修改边界，不作国界依据。</p>
+        <p>地理环境数据来源：<a class="about-src" href="https://www.ncdc.ac.cn/" target="_blank" rel="noopener">国家冰川冻土沙漠科学数据中心（NCDC） ↗</a></p>
+        <p>DEM、植被与气候基准值取自该平台公开数据。</p>
+      </article>
+    </div>
+
+    <footer class="about-foot">
+      <span>遗见山河 · 数字人文课程作业</span>
+      <span>开发者 上海交通大学 安琪玥</span>
+      <span>指导老师 上海交通大学助理教授 段思宇</span>
+    </footer>
+  </div>
+</section>
+
+<div class="archive" id="archive" hidden=""></div>
+
+<script src="js/vendor/echarts.min.js"></script>
+<script src="data/offline-data.js"></script>
+<script src="js/offline.bundle.js?v=20261224a"></script>
+<script src="js/vendor/three/three.min.js"></script>
+<script src="js/vendor/three/loaders/GLTFLoader.js"></script>
+<script src="js/vendor/three/controls/OrbitControls.js"></script>
+<script src="js/vendor/three/postprocessing/EffectComposer.js"></script>
+<script src="js/vendor/three/postprocessing/RenderPass.js"></script>
+<script src="js/vendor/three/postprocessing/ShaderPass.js"></script>
+<script src="js/vendor/three/postprocessing/MaskPass.js"></script>
+<script src="js/vendor/three/postprocessing/BokehPass.js"></script>
+<script src="js/vendor/three/postprocessing/SMAAPass.js"></script>
+<script src="js/vendor/three/shaders/CopyShader.js"></script>
+<script src="js/vendor/three/shaders/BokehShader.js"></script>
+<script src="js/vendor/three/shaders/SMAAShader.js"></script>
+<script src="terrain_out/china-height.js"></script>
+<script src="assets/earth/textures.js"></script>
+<script src="assets/icons/cat/icons-inline.js"></script>
+<script src="assets/bg/baitian-wash.js?v=2"></script>
+<script src="js/earth.js?v=20261220a"></script>
+<script src="js/explore.js?v=20261224b"></script>
+<script src="js/gazetteer.js?v=20261215c"></script>
+<script src="js/vendor/gsap.min.js"></script>
+<script src="js/spirit-crystal-data.js"></script>
+<script src="js/spirit.js?v=20261212a"></script>
+<script src="js/atlas-search.js?v=20261218d"></script>
+<script src="js/geo-legend.js?v=20261218c"></script>
+<script src="data/earth/kde3d-grid.js?v=20261224a"></script>
+<script src="js/kde3d.js?v=20261224a"></script>
+
+</body></html>

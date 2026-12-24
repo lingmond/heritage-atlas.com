@@ -1,0 +1,16 @@
+{
+  "west": 73.45112711590004,
+  "south": 17.629164462900043,
+  "east": 135.0,
+  "north": 53.554166475099954,
+  "width": 2400,
+  "height": 1724,
+  "rowOrder": "north-to-south",
+  "dtype": "int16",
+  "scale": 1.0,
+  "verticalExaggeration": 2.0,
+  "minHeight": -50,
+  "maxHeight": 6568,
+  "source": "中国 SRTM DEM 90m（CGIAR-CSI / 中国科学院计算机网络信息中心）",
+  "note": "0.0258° 网格；构建期从 90m DEM 降采样，仅用于地形起伏表达。"
+}
