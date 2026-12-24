@@ -1,0 +1,316 @@
+/* ============================================================
+   星点预览卡片 / 同址项目列表
+   ============================================================ */
+
+.card-layer, .cluster-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+.card-layer > *, .cluster-layer > * { pointer-events: auto; }
+
+/* ---------- 预览卡片 ---------- */
+
+.pcard {
+  position: absolute;
+  right: 84px;
+  bottom: 30px;
+  width: 304px;
+  max-height: min(520px, 58vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201, 164, 92, 0.36) transparent;
+  padding: 13px 15px 13px;
+  border: 1px solid rgba(201, 164, 92, 0.22);
+  border-radius: 2px;
+  background: linear-gradient(168deg, rgba(12, 17, 27, 0.95), rgba(7, 10, 17, 0.97));
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: cardIn 0.42s var(--ease) both;
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.pcard.is-out { animation: cardOut 0.24s var(--ease) both; }
+@keyframes cardOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(6px); }
+}
+
+.pcard::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 1px;
+  background: linear-gradient(to right, rgba(201, 164, 92, 0), rgba(201, 164, 92, 0.55), rgba(201, 164, 92, 0));
+}
+
+.pcard-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.pcard-icon {
+  width: 30px; height: 30px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  margin-top: 1px;
+  filter: drop-shadow(0 0 8px rgba(201, 164, 92, 0.22));
+}
+.pcard-name {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.42;
+  letter-spacing: 0.03em;
+  color: #f2eada;
+}
+.pcard-code {
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: rgba(233, 227, 214, 0.3);
+}
+.pcard-close {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: -3px -3px 7px auto;
+  width: 64px; height: 32px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid rgba(240, 51, 138, 0.36);
+  border-radius: 2px;
+  background: rgba(12, 17, 27, 0.94);
+  color: rgba(255, 224, 238, 0.86);
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: color 0.22s var(--ease), border-color 0.22s var(--ease), background 0.22s var(--ease);
+}
+.pcard-close:hover,
+.pcard-close:focus-visible {
+  color: #fff;
+  border-color: rgba(240, 51, 138, 0.82);
+  background: rgba(240, 51, 138, 0.18);
+  outline: none;
+}
+.pcard-close svg { width: 13px; height: 13px; flex: 0 0 auto; }
+
+.pcard-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 11px;
+}
+.chip {
+  padding: 2.5px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: rgba(233, 227, 214, 0.6);
+  white-space: nowrap;
+}
+.chip.is-cat { display: inline-flex; align-items: center; gap: 5px; border-color: rgba(201, 164, 92, 0.3); color: rgba(227, 200, 140, 0.85); }
+.chip-shape { width: 10px; height: 10px; flex: 0 0 10px; }
+.chip.is-new { border-color: rgba(95, 158, 147, 0.28); color: rgba(132, 190, 180, 0.8); }
+.chip.is-ext { border-color: rgba(194, 90, 68, 0.28); color: rgba(214, 133, 116, 0.85); }
+
+.pcard-rows { margin: 12px 0 0; }
+.pcard-row {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+.pcard-row dt { color: rgba(233, 227, 214, 0.34); letter-spacing: 0.04em; }
+.pcard-row dd { margin: 0; color: rgba(233, 227, 214, 0.8); }
+.pcard-row dd.is-empty { color: rgba(233, 227, 214, 0.28); }
+
+.pcard-geo {
+  margin-top: 10px;
+  padding: 7px 9px;
+  border-left: 1px solid rgba(201, 164, 92, 0.3);
+  background: rgba(201, 164, 92, 0.04);
+  font-size: 9.5px;
+  line-height: 1.75;
+  color: rgba(233, 227, 214, 0.36);
+}
+.pcard-geo b { color: rgba(201, 164, 92, 0.72); font-weight: 500; }
+
+.pcard-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 13px;
+}
+.btn-detail {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid rgba(201, 164, 92, 0.34);
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(201, 164, 92, 0.13), rgba(201, 164, 92, 0.04));
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: rgba(227, 200, 140, 0.92);
+  cursor: pointer;
+  transition: background 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+.btn-detail:hover { background: rgba(201, 164, 92, 0.16); border-color: rgba(201, 164, 92, 0.6); }
+.btn-detail.is-pending {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(233, 227, 214, 0.34);
+  cursor: default;
+}
+.card-tip {
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: rgba(233, 227, 214, 0.24);
+  white-space: nowrap;
+}
+
+/* ---------- 同址项目列表 ---------- */
+
+.cluster {
+  position: absolute;
+  right: 32px;
+  top: 96px;
+  width: 282px;
+  max-height: min(420px, calc(100vh - 200px));
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(201, 164, 92, 0.24);
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(11, 16, 25, 0.96), rgba(7, 10, 17, 0.98));
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: clusterIn 0.34s var(--ease) both;
+  overflow: hidden;
+}
+@keyframes clusterIn {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+.cluster::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 1px;
+  background: linear-gradient(to right, rgba(201, 164, 92, 0), rgba(201, 164, 92, 0.6), rgba(201, 164, 92, 0));
+}
+.cluster-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.cluster-count {
+  font-family: var(--serif);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: rgba(227, 200, 140, 0.92);
+}
+.cluster-sub {
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: rgba(233, 227, 214, 0.3);
+}
+.cluster-close {
+  margin-left: auto;
+  width: 22px; height: 22px;
+  display: grid; place-items: center;
+  border: 0; background: none;
+  color: rgba(233, 227, 214, 0.32);
+  cursor: pointer;
+}
+.cluster-close:hover { color: var(--gold-hi); }
+.cluster-close svg { width: 11px; height: 11px; }
+
+.cluster-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201, 164, 92, 0.3) transparent;
+}
+.cluster-list::-webkit-scrollbar { width: 3px; }
+.cluster-list::-webkit-scrollbar-thumb { background: rgba(201, 164, 92, 0.3); }
+
+.cluster-item {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 14px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s var(--ease);
+}
+.cluster-item:hover, .cluster-item.is-focus { background: rgba(201, 164, 92, 0.07); }
+.ci-idx {
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(201, 164, 92, 0.55);
+  min-width: 14px;
+}
+.ci-main { flex: 1; min-width: 0; }
+.ci-name {
+  display: block;
+  font-size: 12px;
+  color: rgba(233, 227, 214, 0.86);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ci-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 9px;
+  color: rgba(233, 227, 214, 0.32);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 未定位项目浮动列表 ---------- */
+
+.unknown-pop {
+  position: absolute;
+  left: 36px;
+  bottom: 92px;
+  width: 246px;
+  padding: 12px 14px;
+  border: 1px solid rgba(201, 164, 92, 0.2);
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(11, 16, 25, 0.96), rgba(7, 10, 17, 0.98));
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.6);
+  animation: cardIn 0.34s var(--ease) both;
+}
+.unknown-pop h4 {
+  margin: 0 0 8px;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  color: rgba(201, 164, 92, 0.7);
+}
+.unknown-pop div { padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); }
+.unknown-pop strong { display: block; font-size: 11.5px; font-weight: 400; color: rgba(233, 227, 214, 0.82); }
+.unknown-pop span { display: block; margin-top: 2px; font-size: 9.5px; color: rgba(233, 227, 214, 0.3); }
+.unknown-pop p { margin: 9px 0 0; font-size: 9.5px; line-height: 1.7; color: rgba(233, 227, 214, 0.28); }

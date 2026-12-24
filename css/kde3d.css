@@ -1,0 +1,218 @@
+/* 3D KDE stage overlay — chart + legend only */
+.kde3d-view {
+  position: absolute; inset: 0; z-index: 6; overflow: hidden; isolation: isolate;
+  color: var(--text, #e9e3d6);
+  --kde-glow-a: rgba(70, 175, 145, .38);
+  --kde-glow-b: rgba(70, 135, 165, .34);
+  --kde-bg-top: #0d3135;
+  --kde-bg-mid: #091e22;
+  --kde-bg-bottom: #0a1d21;
+  --kde-accent: #e8d174;
+  --kde-accent-soft: rgba(232, 209, 116, .14);
+  --kde-grid: rgba(214, 231, 230, .036);
+  --kde-vignette: rgba(2, 7, 9, .42);
+  background:
+    radial-gradient(52% 66% at 52% 44%, var(--kde-glow-a), transparent 72%),
+    radial-gradient(64% 88% at 82% 2%, var(--kde-glow-b), transparent 72%),
+    linear-gradient(180deg, var(--kde-bg-top) 0%, var(--kde-bg-mid) 54%, var(--kde-bg-bottom) 100%);
+}
+.kde3d-view[data-kde-palette="gold"] {
+  --kde-glow-a: rgba(190, 135, 55, .30);
+  --kde-glow-b: rgba(110, 72, 32, .34);
+  --kde-bg-top: #281b0e;
+  --kde-bg-mid: #130d08;
+  --kde-bg-bottom: #130e09;
+  --kde-accent: #e3bd77;
+  --kde-accent-soft: rgba(227, 189, 119, .15);
+  --kde-grid: rgba(240, 224, 196, .04);
+  --kde-vignette: rgba(8, 5, 2, .44);
+}
+.kde3d-view[data-kde-palette="moon"] {
+  --kde-glow-a: rgba(182, 158, 196, .26);
+  --kde-glow-b: rgba(180, 90, 130, .26);
+  --kde-bg-top: #241c2b;
+  --kde-bg-mid: #110e18;
+  --kde-bg-bottom: #18111d;
+  --kde-accent: #f0b4d1;
+  --kde-accent-soft: rgba(240, 180, 209, .14);
+  --kde-grid: rgba(238, 226, 236, .036);
+  --kde-vignette: rgba(6, 4, 9, .42);
+}
+.kde3d-view[hidden] { display: none !important; }
+.kde3d-stage { position: absolute; inset: 0; overflow: hidden; }
+.kde3d-stage::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(var(--kde-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--kde-grid) 1px, transparent 1px);
+  background-size: 78px 78px;
+  -webkit-mask-image: radial-gradient(70% 80% at 50% 50%, #000 0%, transparent 88%);
+  mask-image: radial-gradient(70% 80% at 50% 50%, #000 0%, transparent 88%);
+}
+.kde3d-stage::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(74% 82% at 50% 46%, transparent 48%, var(--kde-vignette) 100%);
+}
+.kde3d-canvas {
+  position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%;
+  opacity: 0; outline: none; cursor: grab; touch-action: none;
+  transition: opacity .8s var(--ease, cubic-bezier(.22, .61, .36, 1));
+}
+.kde3d-view.is-ready .kde3d-canvas { opacity: 1; }
+.kde3d-canvas:active { cursor: grabbing; }
+.kde3d-canvas:focus-visible { box-shadow: inset 0 0 0 2px rgba(201, 164, 92, .55); }
+
+.kde3d-panel {
+  position: absolute; z-index: 4; top: 154px; left: 36px; width: 252px;
+  padding: 14px 14px 13px; border: 1px solid rgba(214, 231, 230, .14); border-radius: 2px;
+  background: linear-gradient(180deg, rgba(7, 19, 24, .8), rgba(4, 12, 16, .68));
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .28);
+  -webkit-backdrop-filter: blur(16px) saturate(115%);
+  backdrop-filter: blur(16px) saturate(115%);
+}
+.kde3d-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.kde3d-legend-title {
+  font-family: var(--atlas-serif, var(--serif, serif)); font-size: 13px;
+  letter-spacing: .18em; color: #f1e5cf; white-space: nowrap;
+}
+.kde3d-tabs { display: flex; align-items: center; gap: 14px; }
+.kde3d-tab {
+  position: relative; -webkit-appearance: none; appearance: none; border: 0; background: none;
+  padding: 2px 0 5px; font-family: var(--sans, sans-serif); font-size: 10px;
+  line-height: 1.2; letter-spacing: .16em; color: rgba(233, 227, 214, .45); cursor: pointer;
+  transition: color .2s var(--ease, ease);
+}
+.kde3d-tab:hover, .kde3d-tab:focus-visible { color: #f4ead8; outline: none; }
+.kde3d-tab.is-on { color: #f1dfbc; }
+.kde3d-tab.is-on::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: var(--kde-accent, #c6a56a);
+}
+.kde3d-tab:focus-visible { box-shadow: 0 0 0 1px rgba(201, 164, 92, .55); }
+
+.kde3d-ramp {
+  display: flex; align-items: center; gap: 6px; margin-top: 10px;
+  font-family: var(--mono, monospace); font-size: 8px; line-height: 1; letter-spacing: .1em;
+  color: rgba(233, 227, 214, .42);
+}
+.kde3d-ramp-bar {
+  display: block; flex: 1; height: 5px; border-radius: 1px;
+  background: linear-gradient(90deg, #0b1116, #5b6b63, #d9c79f, #fff3d6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+}
+
+.kde3d-palettes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
+.kde3d-palette {
+  -webkit-appearance: none; appearance: none; display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 28px; padding: 5px 6px; border: 1px solid rgba(214, 231, 230, .14); border-radius: 2px;
+  background: rgba(255, 255, 255, .018); color: rgba(233, 227, 214, .6);
+  font-family: var(--sans, sans-serif); font-size: 10px; line-height: 1.2; letter-spacing: .1em;
+  cursor: pointer; transition: color .2s var(--ease, ease), border-color .2s var(--ease, ease), background .2s var(--ease, ease);
+}
+.kde3d-palette::before {
+  content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--kde-swatch, #d8c58e); box-shadow: 0 0 9px var(--kde-swatch-glow, rgba(216, 197, 142, .4));
+}
+.kde3d-palette[data-kde-palette="aurora"] { --kde-swatch: linear-gradient(135deg, #0d4b45, #7fb23f 55%, #f9e455); --kde-swatch-glow: rgba(160, 205, 80, .45); }
+.kde3d-palette[data-kde-palette="gold"] { --kde-swatch: linear-gradient(135deg, #3f2a14, #bd8d45 55%, #fff1c7); --kde-swatch-glow: rgba(224, 185, 112, .4); }
+.kde3d-palette[data-kde-palette="moon"] { --kde-swatch: linear-gradient(135deg, #5a5451, #f2b7d0 55%, #ff4fa3); --kde-swatch-glow: rgba(240, 165, 205, .4); }
+.kde3d-palette:hover, .kde3d-palette:focus-visible { color: #f4eee0; border-color: rgba(214, 231, 230, .3); outline: none; }
+.kde3d-palette.is-on {
+  color: var(--kde-accent, #e8d174); border-color: var(--kde-accent, #e8d174);
+  background: linear-gradient(180deg, var(--kde-accent-soft, rgba(232, 209, 116, .14)), rgba(255, 255, 255, .018));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .04);
+}
+.kde3d-palette:focus-visible { box-shadow: inset 0 0 0 2px rgba(246, 238, 223, .28); }
+
+.kde3d-chips {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-top: 11px;
+}
+.kde3d-chip {
+  -webkit-appearance: none; appearance: none; display: flex; align-items: center; justify-content: center;
+  min-width: 0; min-height: 30px; padding: 6px 8px; text-align: center;
+  border: 1px solid rgba(214, 231, 230, .14); border-radius: 2px;
+  background: rgba(255, 255, 255, .015); color: rgba(233, 227, 214, .62);
+  font-family: var(--sans, sans-serif); font-size: 11px; line-height: 1.2; letter-spacing: .05em;
+  cursor: pointer; transition: color .2s var(--ease, ease), border-color .2s var(--ease, ease), background .2s var(--ease, ease);
+}
+.kde3d-chip-all { grid-column: 1 / -1; }
+.kde3d-chip:hover, .kde3d-chip:focus-visible { color: #f4eee0; border-color: rgba(214, 231, 230, .3); outline: none; }
+.kde3d-chip.is-on {
+  color: #f6eedf; border-color: var(--kde-accent, #c6a56a);
+  background: linear-gradient(180deg, var(--kde-accent-soft, rgba(232, 209, 116, .14)), rgba(255, 255, 255, .018));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .04);
+}
+.kde3d-chip:focus-visible { box-shadow: inset 0 0 0 2px rgba(246, 238, 223, .28); }
+.kde3d-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.kde3d-loading {
+  position: absolute; inset: 0; z-index: 5; display: grid; place-items: center;
+  pointer-events: none; transition: opacity .5s var(--ease, ease), visibility .5s;
+}
+.kde3d-loading i {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid rgba(214, 231, 230, .16); border-top-color: #d9b976;
+  animation: kde3d-spin .95s linear infinite;
+}
+.kde3d-view.is-ready .kde3d-loading,
+.kde3d-view.is-fallback .kde3d-loading { opacity: 0; visibility: hidden; }
+@keyframes kde3d-spin { to { transform: rotate(360deg); } }
+.kde3d-fallback {
+  margin-top: 11px; padding: 9px 10px; border: 1px solid rgba(194, 90, 68, .35);
+  background: rgba(194, 90, 68, .08);
+  font-size: 10.5px; line-height: 1.7; color: rgba(233, 227, 214, .72);
+}
+.kde3d-fallback[hidden] { display: none !important; }
+
+/* In KDE mode the stage keeps only the topbar, switch and the chart legend. */
+.bgswitch-btn span { white-space: nowrap; }
+@media (min-width: 981px) and (max-width: 1180px) {
+  .bgswitch-btn { min-width: 78px; padding: 6px 8px; }
+}
+.stage.is-kde .bgswitch-hint { display: none !important; }
+.stage.is-kde::after { content: none; }
+.stage.is-kde .map,
+.stage.is-kde .earth-layer,
+.stage.is-kde .geo-legend,
+.stage.is-kde .points-layer,
+.stage.is-kde .map-tip,
+.stage.is-kde .viewpanel,
+.stage.is-kde .filters,
+.stage.is-kde .legend,
+.stage.is-kde .sea-inset,
+.stage.is-kde .controls,
+.stage.is-kde .scroll-hint,
+.stage.is-kde .card-layer,
+.stage.is-kde .cluster-layer,
+.stage.is-kde .toast,
+.stage.is-kde .map-guide { visibility: hidden !important; pointer-events: none !important; }
+
+@media (max-width: 1180px) {
+  .kde3d-panel { top: 148px; left: 28px; width: 240px; }
+}
+@media (max-width: 980px) {
+  .kde3d-panel { top: 138px; left: 22px; width: 228px; padding: 12px; }
+}
+@media (max-width: 900px) {
+  .kde3d-panel {
+    top: auto; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom));
+    width: auto; padding: 10px 12px 11px;
+  }
+  .kde3d-ramp { margin-top: 7px; }
+  .kde3d-chips {
+    display: flex; gap: 6px; margin-top: 8px; padding-bottom: 1px;
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .kde3d-chips::-webkit-scrollbar { display: none; }
+  .kde3d-chip { flex: 0 0 auto; min-height: 28px; padding: 5px 9px; }
+  .kde3d-fallback { margin-top: 8px; }
+}
+@media (max-width: 380px) {
+  .kde3d-legend-title { font-size: 12px; }
+  .kde3d-tabs { gap: 11px; }
+  .kde3d-tab { font-size: 9.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kde3d-canvas { transition: none; }
+  .kde3d-loading i { animation: none; }
+}

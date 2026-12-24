@@ -1,0 +1,138 @@
+/* ============================================================
+   地图层：画布、悬停提示
+   ============================================================ */
+
+.map {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  cursor: grab;
+  touch-action: none;
+}
+.map:active { cursor: grabbing; }
+.map canvas { outline: none; }
+
+/* 悬停提示（ECharts HTML tooltip 的自定义外壳） */
+.hc-tip {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+  transition: none !important;
+}
+
+.tip {
+  min-width: 168px;
+  max-width: 268px;
+  padding: 11px 13px 10px;
+  border: 1px solid rgba(201, 164, 92, 0.24);
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(10, 14, 23, 0.95), rgba(7, 10, 17, 0.97));
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.tip-name {
+  display: block;
+  font-family: var(--serif);
+  font-size: 13.5px;
+  letter-spacing: 0.06em;
+  line-height: 1.45;
+  color: #f0e8d8;
+}
+.tip-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: rgba(233, 227, 214, 0.48);
+}
+.tip-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.85;
+}
+.tip-sep { color: rgba(233, 227, 214, 0.18); }
+.tip-area {
+  margin-top: 6px;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: rgba(233, 227, 214, 0.42);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tip-env {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 9.5px;
+  line-height: 1.65;
+  letter-spacing: 0.02em;
+  color: rgba(233, 227, 214, 0.56);
+}
+.tip-env-sub { color: rgba(233, 227, 214, 0.38); }
+.tip-hint {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: rgba(201, 164, 92, 0.5);
+}
+.tip-count {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 4px;
+  border: 1px solid rgba(201, 164, 92, 0.28);
+  border-radius: 2px;
+  font-size: 9px;
+  color: rgba(201, 164, 92, 0.75);
+}
+
+/* ---------- 南海诸岛小图 ---------- */
+
+.sea-inset {
+  position: absolute;
+  right: 36px;
+  bottom: 236px;
+  z-index: 17;
+  width: 150px;
+  padding: 6px 6px 0;
+  margin: 0;
+  border: 1px solid rgba(201, 164, 92, 0.3);
+  border-radius: 2px;
+  background: rgba(7, 11, 19, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.sea-canvas {
+  width: 100%;
+  height: 172px;
+  background:
+    radial-gradient(120% 90% at 50% 6%, rgba(30, 54, 84, 0.92), rgba(9, 16, 28, 0.96) 72%);
+}
+.sea-inset figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 1px 5px;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: rgba(233, 227, 214, 0.66);
+}
+.sea-inset figcaption span {
+  font-size: 8px;
+  letter-spacing: 0.04em;
+  color: rgba(233, 227, 214, 0.28);
+}
+
+/* 视角切换时的淡出淡入，避免整幅星图闪一下 */
+.map { transition: opacity 0.3s var(--ease, ease); }
+.map.is-switching { opacity: 0.82; }

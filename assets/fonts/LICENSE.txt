@@ -1,0 +1,19 @@
+本目录字体均为 SIL Open Font License 1.1 授权，可随本站分发。
+
+Noto Serif SC（思源宋体）子集，NotoSerifSC-subset.woff2
+  版权：Google / Adobe，SIL OFL 1.1
+  来源：https://fonts.google.com/noto/specimen/Noto+Serif+SC
+  说明：按本站界面与数据实际用字子集化（5,529 字符），保留 wght 200–900 可变轴。
+
+Noto Sans SC（思源黑体）子集，NotoSansSC-subset.woff2
+  版权：Google / Adobe，SIL OFL 1.1
+  来源：https://fonts.google.com/noto/specimen/Noto+Sans+SC
+  说明：按本站界面、名录与正文实际用字子集化（3,032 字符），保留 wght 100–900 可变轴。
+
+Inter 400 / 600，inter-400.woff2 / inter-600.woff2
+  版权：The Inter Project Authors，SIL OFL 1.1
+  来源：https://github.com/rsms/inter
+
+JetBrains Mono 400，jetbrains-mono-400.woff2
+  版权：JetBrains s.r.o.，SIL OFL 1.1
+  来源：https://github.com/JetBrains/JetBrainsMono

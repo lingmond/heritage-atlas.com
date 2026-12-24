@@ -1,0 +1,144 @@
+/* ============================================================
+   响应式：桌面 → 平板 → 手机，无横向溢出
+   ============================================================ */
+
+@media (max-width: 1180px) {
+  .topbar { padding: 22px 26px 0; }
+  .viewpanel { top: 96px; left: 26px; }
+  .legend { left: 26px; bottom: 24px; }
+  .controls { right: 26px; bottom: 24px; }
+  .pcard { right: 74px; width: 306px; }
+  .about-inner { padding: 0 26px; }
+}
+
+@media (max-width: 900px) {
+  .brand { gap: 10px; }
+  .brand-script { font-size: 35px; }
+  .wordmark { font-size: 12px; letter-spacing: 0.06em; }
+  .subtitle { font-size: 10px; letter-spacing: 0.04em; }
+  .topnav { gap: 18px; }
+  .about-grid { gap: 34px 36px; }
+  .about-head h2 { font-size: 26px; }
+}
+
+@media (max-width: 720px) {
+  .topbar {
+    padding: 16px 16px 0;
+    align-items: center;
+  }
+  .brand { gap: 9px; min-height: 40px; }
+  .brand-script { font-size: 32px; }
+  .wordmark { font-size: 11.5px; letter-spacing: 0.03em; }
+  .subtitle { margin-top: 3px; font-size: 9.5px; letter-spacing: 0.02em; }
+  .topnav { display: none; }
+
+  /* 手机端主题标签：收成一枚紧凑的悬浮胶囊，去掉英文行 */
+  .viewpanel { top: 64px; left: 12px; }
+  .tabs { padding: 2px; border-radius: 999px; background: rgba(8, 12, 20, 0.66); }
+  .tab {
+    flex-direction: row;
+    align-items: center;
+    gap: 0;
+    min-width: 0;
+    padding: 9px 18px;
+    border-radius: 999px;
+  }
+  .tab .tab-en { display: none; }
+  .tab-cn { font-size: 12.5px; letter-spacing: 0.16em; text-indent: 0.16em; }
+  .tab-glow { top: 2px; bottom: 2px; border-radius: 999px; }
+  .crumb { margin-top: 8px; font-size: 11px; }
+  .crumb-item { min-height: 34px; padding: 6px 8px; }
+
+  .legend {
+    left: 14px;
+    bottom: 14px;
+    width: 186px;
+    padding: 10px 12px 9px;
+  }
+  .legend.is-collapsed { width: 148px; }
+  .lg-row { font-size: 11px; padding: 3.5px 0; }
+
+  .controls {
+    right: 12px;
+    bottom: 14px;
+    gap: 5px;
+  }
+  .sea-inset {
+    right: 12px;
+    bottom: 250px;
+    width: 112px;
+    padding: 4px 4px 0;
+  }
+  .sea-canvas { height: 118px; }
+  .sea-inset figcaption { font-size: 8.5px; }
+  .sea-inset figcaption span { display: none; }
+  .ctl { width: 40px; height: 40px; }
+  .ctl svg { width: 18px; height: 18px; }
+
+  .scroll-hint { display: none; }
+
+  .pcard {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: auto;
+    max-height: 68vh;
+    overflow-y: auto;
+    padding: 14px 15px 13px;
+  }
+  .pcard-name { font-size: 15px; }
+
+  .cluster {
+    left: 10px !important;
+    right: 10px;
+    top: auto !important;
+    bottom: 10px;
+    width: auto;
+    max-height: 56vh;
+  }
+
+  .unknown-pop { left: 14px; bottom: 128px; width: 220px; }
+
+  .about { padding: 64px 0 40px; }
+  .about-inner { padding: 0 18px; }
+  .about-head h2 { font-size: 22px; letter-spacing: 0.08em; }
+  
+  .about-grid { grid-template-columns: 1fr; gap: 30px; margin-top: 40px; }
+  
+}
+
+@media (max-width: 400px) {
+  .wordmark { font-size: 10.5px; }
+  .subtitle { font-size: 9px; }
+  .legend { width: 172px; }
+  .legend.is-collapsed { width: 138px; }
+  .tab { min-width: 68px; }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .topbar { padding-top: 12px; }
+  .viewpanel { top: 62px; }
+  .legend { bottom: 12px; }
+  .controls { bottom: 12px; }
+  .scroll-hint { display: none; }
+  .pcard { max-height: 76vh; overflow-y: auto; }
+}
+
+/* 触屏设备：加大点击区，隐藏悬停才有的提示 */
+@media (hover: none) {
+  .ctl { width: 42px; height: 42px; }
+  .cluster-item { padding: 10px 14px; }
+}
+
+
+/* 窄屏：南海诸岛小图太小读不出内容，收起来，靠「数据说明」里的文字交代 */
+@media (max-width: 560px) {
+  .sea-inset { display: none; }
+}
+
+
+/* 星云在窄屏只留两层，减少合成面积 */
+@media (max-width: 720px) {
+  .stage-nebula .nebula-c { display: none; }
+  .stage-nebula { opacity: 0.82; }
+}
